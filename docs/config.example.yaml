@@ -1,0 +1,24 @@
+default_profile: prod
+profiles:
+  prod:
+    engine: auto
+    endpoint: search.example.com
+    auth:
+      type: basic
+      username_env: ESQ_USERNAME
+      password_env: ESQ_PASSWORD
+    defaults:
+      index_patterns:
+        - logs-*
+      time_field: "@timestamp"
+      message_fields: ["message", "fields.message", "msg"]
+      level_fields: ["level", "levelname", "severity"]
+      columns: ["@timestamp", "levelname", "message"]
+    targets:
+      app-logs:
+        index_patterns: ["app-logs-*"]
+        columns: ["@timestamp", "levelname", "message"]
+
+      infra-events:
+        index_patterns: ["infra-events-*"]
+        columns: ["@timestamp", "reason", "message"]

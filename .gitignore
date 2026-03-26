@@ -1,0 +1,8 @@
+bin/
+dist/
+.tools/
+.local/
+coverage.out
+*.test
+/esq
+.DS_Store
