@@ -6,8 +6,7 @@ Generic CLI for querying ELK-compatible stacks:
 - Elasticsearch
 - compatible `_search` / `_count` / `_mapping` / `_field_caps` / `_cat` APIs
 
-`esq` is intentionally **not Extract-specific**.
-It is meant to become the generic substrate that future product-specific skills and analyzers build on top of.
+`esq` is a generic CLI intended to be reusable across different teams, clusters, and workflows.
 
 ## Current status
 
@@ -63,11 +62,11 @@ esq --help
 
 ## Config
 
-Default config path:
+The default config path is platform-specific:
 
-```bash
-~/Library/Application Support/esq/config.yaml
-```
+- macOS: `~/Library/Application Support/esq/config.yaml`
+- Linux: `${XDG_CONFIG_HOME:-~/.config}/esq/config.yaml`
+- Windows: `%AppData%\\esq\\config.yaml`
 
 Override with:
 

@@ -1,10 +1,10 @@
 # Configuration
 
-Default config path:
+The default config path is platform-specific:
 
-```bash
-~/Library/Application Support/esq/config.yaml
-```
+- macOS: `~/Library/Application Support/esq/config.yaml`
+- Linux: `${XDG_CONFIG_HOME:-~/.config}/esq/config.yaml`
+- Windows: `%AppData%\\esq\\config.yaml`
 
 Override with:
 
