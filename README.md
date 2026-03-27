@@ -37,6 +37,12 @@ Implemented commands:
 
 ## Install
 
+### Homebrew
+
+```bash
+brew install ngutman/tap/esq
+```
+
 ### Build locally
 
 ```bash
