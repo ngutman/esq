@@ -34,6 +34,7 @@ Implemented commands:
 - [`docs/configuration.md`](./docs/configuration.md)
 - [`docs/usage.md`](./docs/usage.md)
 - [`docs/config.example.yaml`](./docs/config.example.yaml)
+- [`docs/releasing.md`](./docs/releasing.md)
 
 ## Install
 
