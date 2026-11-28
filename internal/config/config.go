@@ -39,6 +39,29 @@ type Auth struct {
 	HeaderValueEnv string `yaml:"header_value_env,omitempty"`
 }
 
+const redactedValue = "[redacted]"
+
+func (a Auth) Redacted() Auth {
+	if a.Password != "" {
+		a.Password = redactedValue
+	}
+	if a.Token != "" {
+		a.Token = redactedValue
+	}
+	if a.APIKey != "" {
+		a.APIKey = redactedValue
+	}
+	if a.HeaderValue != "" {
+		a.HeaderValue = redactedValue
+	}
+	return a
+}
+
+func (p Profile) Redacted() Profile {
+	p.Auth = p.Auth.Redacted()
+	return p
+}
+
 type Defaults struct {
 	IndexPatterns []string `yaml:"index_patterns"`
 	TimeField     string   `yaml:"time_field"`

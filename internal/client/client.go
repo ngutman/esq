@@ -115,6 +115,8 @@ func applyAuth(req *http.Request, auth config.Auth) {
 	}
 }
 
+const maxResponseBytes = 8 << 20
+
 func (c *Client) Do(ctx context.Context, method string, path string, body any) ([]byte, int, error) {
 	requestBody, err := marshalBody(body)
 	if err != nil {
@@ -129,7 +131,7 @@ func (c *Client) Do(ctx context.Context, method string, path string, body any) (
 		return nil, 0, fmt.Errorf("request failed: %w", err)
 	}
 	defer res.Body.Close()
-	payload, err := io.ReadAll(io.LimitReader(res.Body, 8<<20))
+	payload, err := io.ReadAll(io.LimitReader(res.Body, maxResponseBytes+1))
 	if err != nil {
 		return nil, res.StatusCode, fmt.Errorf("read response: %w", err)
 	}
@@ -139,6 +141,9 @@ func (c *Client) Do(ctx context.Context, method string, path string, body any) (
 			message = message[:1000] + "…"
 		}
 		return payload, res.StatusCode, fmt.Errorf("remote API error (%d): %s", res.StatusCode, message)
+	}
+	if len(payload) > maxResponseBytes {
+		return nil, res.StatusCode, fmt.Errorf("response body exceeded %d bytes limit", maxResponseBytes)
 	}
 	return payload, res.StatusCode, nil
 }

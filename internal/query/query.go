@@ -34,12 +34,18 @@ func ResolveWindow(last string, from string, to string) (Window, error) {
 			return Window{}, fmt.Errorf("parse --from: %w", err)
 		}
 		window.From = parsed.UTC()
+		if window.From.After(window.To) {
+			return Window{}, fmt.Errorf("--from (%s) must not be after --to (%s)", window.From.Format(time.RFC3339), window.To.Format(time.RFC3339))
+		}
 		return window, nil
 	}
 	if strings.TrimSpace(last) != "" {
 		duration, err := time.ParseDuration(strings.TrimSpace(last))
 		if err != nil {
 			return Window{}, fmt.Errorf("parse --last: %w", err)
+		}
+		if duration <= 0 {
+			return Window{}, fmt.Errorf("parse --last: duration must be positive")
 		}
 		window.From = window.To.Add(-duration)
 		return window, nil
@@ -132,12 +138,20 @@ func BuildIndexPath(patterns []string, suffix string) string {
 }
 
 func MergeIndexPatterns(explicit []string, selected config.SelectedProfile, targetName string) ([]string, config.Target, error) {
+	targetName = strings.TrimSpace(targetName)
+	var target config.Target
+	if targetName != "" {
+		var ok bool
+		target, ok = config.ResolveTarget(selected, targetName)
+		if !ok {
+			return nil, config.Target{}, fmt.Errorf("target %q not found", targetName)
+		}
+	}
 	cleanExplicit := CompactStrings(explicit)
 	if len(cleanExplicit) > 0 {
-		return cleanExplicit, config.Target{}, nil
+		return cleanExplicit, target, nil
 	}
-	target, ok := config.ResolveTarget(selected, targetName)
-	if ok && len(target.IndexPatterns) > 0 {
+	if len(target.IndexPatterns) > 0 {
 		return CompactStrings(target.IndexPatterns), target, nil
 	}
 	if len(selected.Profile.Defaults.IndexPatterns) > 0 {
