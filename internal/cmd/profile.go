@@ -73,7 +73,7 @@ func (c *ProfileShowCmd) Run(ctx context.Context, flags *RootFlags) error {
 	}
 	payload := map[string]any{
 		"name":    runtime.Selected.Name,
-		"profile": runtime.Selected.Profile,
+		"profile": runtime.Selected.Profile.Redacted(),
 	}
 	return emit(ctx, payload, func() error {
 		if outfmt.IsPlain(ctx) {

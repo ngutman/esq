@@ -61,3 +61,58 @@ func TestResolveColumns_DefaultFallbacks(t *testing.T) {
 		t.Fatalf("unexpected columns: %#v", columns)
 	}
 }
+
+func TestMergeIndexPatterns_UnknownTargetErrors(t *testing.T) {
+	selected := config.SelectedProfile{
+		Name: "prod",
+		Profile: config.Profile{
+			Defaults: config.Defaults{IndexPatterns: []string{"default-*"}},
+			Targets: map[string]config.Target{
+				"api": {IndexPatterns: []string{"api-*"}},
+			},
+		},
+	}
+
+	if _, _, err := MergeIndexPatterns(nil, selected, "nonexistent"); err == nil {
+		t.Fatal("expected error for unknown --target")
+	}
+}
+
+func TestMergeIndexPatterns_ExplicitIndexPreservesTargetMetadata(t *testing.T) {
+	selected := config.SelectedProfile{
+		Name: "prod",
+		Profile: config.Profile{
+			Targets: map[string]config.Target{
+				"api": {
+					IndexPatterns: []string{"api-*"},
+					TimeField:     "event_time",
+					Query:         "service:api",
+					Columns:       []string{"event_time", "msg"},
+				},
+			},
+		},
+	}
+
+	patterns, target, err := MergeIndexPatterns([]string{"override-*"}, selected, "api")
+	if err != nil {
+		t.Fatalf("MergeIndexPatterns: %v", err)
+	}
+	if len(patterns) != 1 || patterns[0] != "override-*" {
+		t.Fatalf("unexpected patterns: %#v", patterns)
+	}
+	if target.TimeField != "event_time" || target.Query != "service:api" || len(target.Columns) != 2 {
+		t.Fatalf("expected target metadata preserved, got %#v", target)
+	}
+}
+
+func TestResolveWindow_RejectsInvalidBounds(t *testing.T) {
+	if _, err := ResolveWindow("", "2026-03-26T12:00:00Z", "2026-03-26T11:00:00Z"); err == nil {
+		t.Fatal("expected error when --from is after --to")
+	}
+	if _, err := ResolveWindow("-5m", "", ""); err == nil {
+		t.Fatal("expected error for negative --last")
+	}
+	if _, err := ResolveWindow("0s", "", ""); err == nil {
+		t.Fatal("expected error for zero --last")
+	}
+}
